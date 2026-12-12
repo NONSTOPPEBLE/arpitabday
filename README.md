@@ -33,13 +33,12 @@ row-level security protect the birthday content. The Supabase free plan
 currently includes 1 GB of file storage, but pauses projects after a week of
 inactivity. Firebase Storage is not used by this setup.
 
-1. Create a Supabase project and configure Google sign-in under
-   **Authentication → Providers → Google**. Register the callback URL shown
-   there with Google, and add `http://127.0.0.1:5173` to Supabase's allowed
-   redirect URLs. Keep the Google OAuth client secret in Supabase; never put it
-   in the frontend or Vercel environment.
-2. Add these values to the ignored `.env.local` file and sign in once with the
-   intended Google account so Supabase creates its user record:
+1. In Supabase **Authentication → Providers**, keep Email enabled and email
+   confirmation turned on. This site uses email magic links. Set the Site URL
+   and allowed redirect URL to `https://nonstoppeble.github.io/arpitabday/`.
+2. Add these values to the ignored `.env.local` file and sign in with the
+   invited email address. Click the link sent to that inbox to create and
+   verify its Supabase user:
 
    ```env
    VITE_BIRTHDAY_AUTH_MODE=supabase
@@ -47,9 +46,10 @@ inactivity. Firebase Storage is not used by this setup.
    VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
    ```
 
-3. Copy that account's user ID from Supabase Authentication. Replace both
-   all-zero UUIDs in `supabase/schema.sql` with it, then run the SQL in the
-   Supabase SQL Editor. The placeholder denies access until replaced.
+3. In `supabase/schema.sql`, replace both occurrences of
+   `replace-with-recipient@example.invalid` with the invited email in the
+   Supabase SQL Editor, then run the SQL. Keep the real email out of this
+   public repository; the placeholder denies access until replaced.
 4. Generate the private content import files on this computer:
 
    ```powershell
@@ -73,13 +73,12 @@ policies provide the security boundary. GitHub Actions Secrets keep their
 values out of the repository and workflow logs, but Vite embeds `VITE_`
 variables into the built JavaScript, where site visitors can see them. This is
 expected for the publishable key. Never add a Supabase service-role/secret key
-to GitHub Actions, a `VITE_` variable, or the website bundle. Keep the Google
-OAuth client secret in Supabase's provider settings. Do not make the bucket
-public or create public photo URLs.
+to GitHub Actions, a `VITE_` variable, or the website bundle. Do not make the
+bucket public or create public photo URLs.
 
-**Online publishing is not complete until the recipient UUID policy and private
+**Online publishing is not complete until the recipient email policy and private
 bucket are verified and the GitHub Actions deployment succeeds. Confirm the
-intended Google account is the only account allowed to read the content and
+intended email address is the only account allowed to read the content and
 photos before sharing the site.**
 
 ## Privacy and local assets

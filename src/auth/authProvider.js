@@ -41,7 +41,7 @@ function getSupabaseClient() {
 
 function privateAccessError() {
   return new Error(
-    "This Google account is not authorized for the private birthday content. Check the recipient UID and Supabase policies.",
+    "This account is not authorized for the private birthday content. Check the allowed email and Supabase policies.",
   );
 }
 
@@ -121,7 +121,7 @@ export async function getBirthdaySession() {
     const client = getSupabaseClient();
     const { data, error } = await client.auth.getSession();
     if (error) {
-      throw new Error(`Could not check the Google sign-in session: ${error.message}`);
+      throw new Error(`Could not check the sign-in session: ${error.message}`);
     }
     if (!data.session) return null;
 
@@ -145,18 +145,17 @@ export async function getBirthdaySession() {
   return session.authenticated ? session.content : null;
 }
 
-export async function signInWithGoogle() {
+export async function signInWithEmail(email) {
   const client = getSupabaseClient();
-  const { error } = await client.auth.signInWithOAuth({
-    provider: "google",
+  const { error } = await client.auth.signInWithOtp({
+    email: email.trim().toLowerCase(),
     options: {
-      redirectTo: `${window.location.origin}${window.location.pathname}`,
-      queryParams: { prompt: "select_account" },
+      emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
     },
   });
 
   if (error) {
-    throw new Error(`Google sign-in could not start: ${error.message}`);
+    throw new Error(`Could not send the sign-in link: ${error.message}`);
   }
 }
 

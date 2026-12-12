@@ -1,5 +1,5 @@
--- Replace the all-zero UUID with the recipient's Supabase Auth user ID.
--- This placeholder intentionally denies access until it is replaced.
+-- Replace the placeholder with the recipient's verified email in the SQL
+-- Editor. Do not commit a real email address to this public repository.
 
 create table if not exists public.birthday_content (
   id text primary key check (id = 'main'),
@@ -16,7 +16,10 @@ create policy "recipient reads birthday content"
   on public.birthday_content
   for select
   to authenticated
-  using (auth.uid() = '00000000-0000-0000-0000-000000000000'::uuid);
+  using (
+    lower(coalesce(auth.jwt() ->> 'email', '')) =
+      'replace-with-recipient@example.invalid'
+  );
 
 insert into storage.buckets (id, name, public)
 values ('birthday-private', 'birthday-private', false)
@@ -31,5 +34,6 @@ create policy "recipient reads birthday photos"
   using (
     bucket_id = 'birthday-private'
     and (storage.foldername(name))[1] = 'photos'
-    and auth.uid() = '00000000-0000-0000-0000-000000000000'::uuid
+    and lower(coalesce(auth.jwt() ->> 'email', '')) =
+      'replace-with-recipient@example.invalid'
   );

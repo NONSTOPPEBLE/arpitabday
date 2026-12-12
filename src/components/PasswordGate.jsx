@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import anime from "animejs";
 import {
-  signInWithGoogle,
+  signInWithEmail,
   signInWithPasscode,
   usesSupabaseAuth,
 } from "../auth/authProvider.js";
@@ -12,14 +12,17 @@ export default function PasswordGate({
   isCheckingSession,
 }) {
   const [passcode, setPasscode] = useState("");
+  const [email, setEmail] = useState("");
   const [showPasscode, setShowPasscode] = useState(false);
   const [errorMessage, setErrorMessage] = useState(initialError || "");
+  const [emailLinkSent, setEmailLinkSent] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const panelRef = useRef(null);
   const isSupabaseMode = usesSupabaseAuth();
 
   useEffect(() => {
     setErrorMessage(initialError || "");
+    setEmailLinkSent(false);
   }, [initialError]);
 
   useEffect(() => {
@@ -64,11 +67,13 @@ export default function PasswordGate({
     if (isChecking || isCheckingSession) return;
 
     setErrorMessage("");
+    setEmailLinkSent(false);
     setIsChecking(true);
 
     try {
       if (isSupabaseMode) {
-        await signInWithGoogle();
+        await signInWithEmail(email);
+        setEmailLinkSent(true);
       } else {
         const content = await signInWithPasscode(passcode);
         onUnlock(content);
@@ -107,12 +112,34 @@ export default function PasswordGate({
         <h1 id="gate-title">A surprise is waiting.</h1>
         <p className="gate-copy">
           {isSupabaseMode
-            ? "Sign in with the invited Google account to open it."
+            ? "Enter the invited email address and we’ll send you a sign-in link."
             : "Enter the passcode to open it."}
         </p>
 
         <form className="gate-form" onSubmit={handleSubmit}>
-          {!isSupabaseMode && (
+          {isSupabaseMode ? (
+            <div className="passcode-field">
+              <label className="sr-only" htmlFor="email-address">
+                Email address
+              </label>
+              <input
+                id="email-address"
+                type="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setEmailLinkSent(false);
+                }}
+                placeholder="Email address"
+                autoComplete="email"
+                enterKeyHint="send"
+                aria-describedby="gate-feedback gate-status"
+                aria-invalid={Boolean(errorMessage)}
+                disabled={isCheckingSession || isChecking}
+                required
+              />
+            </div>
+          ) : (
             <>
               <label className="sr-only" htmlFor="passcode">
                 Passcode
@@ -145,11 +172,14 @@ export default function PasswordGate({
           )}
           <p
             className={`form-feedback ${errorMessage ? "form-feedback--error" : ""}`}
-            id="passcode-feedback"
+            id="gate-feedback"
             role="alert"
             aria-live="polite"
           >
             {errorMessage}
+          </p>
+          <p className="form-feedback" id="gate-status" role="status" aria-live="polite">
+            {emailLinkSent ? "Check your inbox for the sign-in link." : ""}
           </p>
           <button
             className="primary-button gate-submit"
@@ -160,10 +190,10 @@ export default function PasswordGate({
               ? "Checking session…"
               : isChecking
                 ? isSupabaseMode
-                  ? "Opening Google sign-in…"
+                  ? "Sending sign-in link…"
                   : "Unlocking…"
                 : isSupabaseMode
-                  ? "Continue with Google"
+                  ? "Send sign-in link"
                   : "Unlock surprise"}
             <span aria-hidden="true">↗</span>
           </button>
