@@ -1,0 +1,11 @@
+node_modules/
+dist/
+private-media/
+private-data/
+server/birthdayContent.js
+Dua Lipa - Levitating (Lyrics).mp3
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.log

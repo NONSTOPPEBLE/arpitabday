@@ -1,0 +1,122 @@
+# Private Birthday Surprise
+
+A mobile-first birthday experience with a localhost preview and an optional
+GitHub Pages + Supabase setup. The online version keeps birthday text and photos out
+of the website bundle and GitHub repository.
+
+## Run the local preview
+
+Requires Node.js 20.19 or newer.
+
+1. Set a passcode in the ignored `.env.local` file:
+
+   ```env
+   PREVIEW_PASSCODE=choose-a-private-passcode
+   ```
+
+2. Install dependencies and start the local server:
+
+   ```powershell
+   npm install
+   npm run dev
+   ```
+
+3. Open <http://127.0.0.1:5173>.
+
+The local passcode is checked by the Node server. Do not expose this local
+server to the internet.
+
+## Optional online setup
+
+GitHub Pages hosts the frontend; Supabase Auth, a private Storage bucket, and
+row-level security protect the birthday content. The Supabase free plan
+currently includes 1 GB of file storage, but pauses projects after a week of
+inactivity. Firebase Storage is not used by this setup.
+
+1. Create a Supabase project and configure Google sign-in under
+   **Authentication → Providers → Google**. Register the callback URL shown
+   there with Google, and add `http://127.0.0.1:5173` to Supabase's allowed
+   redirect URLs. Keep the Google OAuth client secret in Supabase; never put it
+   in the frontend or Vercel environment.
+2. Add these values to the ignored `.env.local` file and sign in once with the
+   intended Google account so Supabase creates its user record:
+
+   ```env
+   VITE_BIRTHDAY_AUTH_MODE=supabase
+   VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+   ```
+
+3. Copy that account's user ID from Supabase Authentication. Replace both
+   all-zero UUIDs in `supabase/schema.sql` with it, then run the SQL in the
+   Supabase SQL Editor. The placeholder denies access until replaced.
+4. Generate the private content import files on this computer:
+
+   ```powershell
+   npm run prepare:supabase-content
+   ```
+
+   The ignored `private-data/` folder will contain a SQL insert file and a
+   manifest of the display photos. Upload those listed files to the
+   `birthday-private` bucket under the `photos/` folder, then run the generated
+   SQL in Supabase's SQL Editor.
+5. Create a GitHub repository named `arpitabday`, push only the sanitized
+   project files, and set the repository's Pages source to **GitHub Actions**.
+   In **Settings → Secrets and variables → Actions → Variables**, add
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The workflow sets
+   `VITE_BIRTHDAY_AUTH_MODE=supabase` and deploys to
+   `https://nonstoppeble.github.io/arpitabday/`.
+6. In Supabase Auth URL Configuration, add
+   `https://nonstoppeble.github.io/arpitabday/` to the allowed redirect URLs.
+
+The publishable key is intended for browser use; Supabase policies provide the
+security boundary. Never put a Supabase service-role/secret key in a `VITE_`
+variable, GitHub, or the website bundle. Do not make the bucket public or create
+public photo URLs.
+
+**Online publishing is not complete until the recipient UUID policy and private
+bucket are verified. No cloud project or deployment is configured by this
+repository yet.**
+
+## Privacy and local assets
+
+- `private-media/`, `private-data/`, `.env.local`, and
+  `server/birthdayContent.js` are excluded from Git and Pages builds.
+- The Supabase preparation script reads the local content module and writes
+  generated personal data only into the ignored `private-data/` folder.
+- The supplied music file is local-only and is not included in the online
+  build.
+- Anyone who can access the computer or its project files can still read local
+  content. Online authorization prevents other accounts from fetching it; it
+  cannot prevent the intended recipient from saving or sharing what she sees.
+
+## Optional local Docker preview
+
+The Docker image excludes the private content module, photos, and local music.
+Docker Compose mounts the private content and photos at runtime, so the image
+does not contain them. This setup binds to localhost and is not a public hosting
+configuration.
+
+```powershell
+docker compose --env-file .env.local up --build
+```
+
+Open <http://127.0.0.1:8080>. Stop it with:
+
+```powershell
+docker compose down
+```
+
+## Photos and music
+
+The 15 supplied photos remain under `private-media/`; the photo-heart intro
+uses the photos along the outline, and tapping one opens the local zoom view.
+The supplied music file stays beside `package.json`, is not added to public
+assets, and is omitted from online builds.
+
+## Motion
+
+The background uses a procedural Three.js moon-and-orbit scene with slow camera
+drift. Anime.js choreographs the unlock, story transitions, slideshow changes,
+and gallery reveals. Motion is reduced when the device requests
+`prefers-reduced-motion`.

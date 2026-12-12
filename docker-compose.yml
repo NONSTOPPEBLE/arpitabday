@@ -1,0 +1,15 @@
+services:
+  birthday-preview:
+    build:
+      context: .
+    env_file:
+      - .env.local
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      NODE_ENV: production
+    volumes:
+      - ./private-media:/app/private-media:ro
+      - ./server/birthdayContent.js:/app/server/birthdayContent.js:ro
+    ports:
+      - "127.0.0.1:8080:8080"

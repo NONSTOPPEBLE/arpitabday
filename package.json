@@ -1,0 +1,27 @@
+{
+  "name": "arpita-birthday-story",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "vite build",
+    "preview": "node server.js --production",
+    "prepare:supabase-content": "node scripts/prepare-supabase-content.js"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/manrope": "^5.3.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "animejs": "^3.2.2",
+    "express": "^5.3.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "three": "^0.179.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.2",
+    "vite": "^7.1.7"
+  }
+}
