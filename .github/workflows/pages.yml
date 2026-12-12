@@ -16,15 +16,10 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ vars.VITE_SUPABASE_URL != '' && vars.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    env:
-      VITE_BIRTHDAY_AUTH_MODE: supabase
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -36,12 +31,19 @@ jobs:
       - name: Set up Pages
         uses: actions/configure-pages@v5
       - name: Check public Supabase configuration
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          test -n "$VITE_SUPABASE_URL" || (echo "::error::VITE_SUPABASE_URL is required" && exit 1)
-          test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || (echo "::error::VITE_SUPABASE_PUBLISHABLE_KEY is required" && exit 1)
+          test -n "$VITE_SUPABASE_URL" || (echo "::error::Add the SUPABASE_URL Actions secret" && exit 1)
+          test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || (echo "::error::Add the SUPABASE_PUBLISHABLE_KEY Actions secret" && exit 1)
       - name: Install dependencies
         run: npm ci
       - name: Build site
+        env:
+          VITE_BIRTHDAY_AUTH_MODE: supabase
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

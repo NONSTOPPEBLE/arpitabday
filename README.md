@@ -60,23 +60,27 @@ inactivity. Firebase Storage is not used by this setup.
    manifest of the display photos. Upload those listed files to the
    `birthday-private` bucket under the `photos/` folder, then run the generated
    SQL in Supabase's SQL Editor.
-5. Create a GitHub repository named `arpitabday`, push only the sanitized
-   project files, and set the repository's Pages source to **GitHub Actions**.
-   In **Settings → Secrets and variables → Actions → Variables**, add
-   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The workflow sets
-   `VITE_BIRTHDAY_AUTH_MODE=supabase` and deploys to
+5. In the GitHub repository's **Settings → Secrets and variables → Actions →
+   Secrets**, add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Set the
+   repository's Pages source to **GitHub Actions**. The workflow consumes these
+   secrets during the frontend build and deploys to
    `https://nonstoppeble.github.io/arpitabday/`.
 6. In Supabase Auth URL Configuration, add
    `https://nonstoppeble.github.io/arpitabday/` to the allowed redirect URLs.
 
-The publishable key is intended for browser use; Supabase policies provide the
-security boundary. Never put a Supabase service-role/secret key in a `VITE_`
-variable, GitHub, or the website bundle. Do not make the bucket public or create
-public photo URLs.
+The Supabase URL and publishable key are intended for browser use; Supabase
+policies provide the security boundary. GitHub Actions Secrets keep their
+values out of the repository and workflow logs, but Vite embeds `VITE_`
+variables into the built JavaScript, where site visitors can see them. This is
+expected for the publishable key. Never add a Supabase service-role/secret key
+to GitHub Actions, a `VITE_` variable, or the website bundle. Keep the Google
+OAuth client secret in Supabase's provider settings. Do not make the bucket
+public or create public photo URLs.
 
 **Online publishing is not complete until the recipient UUID policy and private
-bucket are verified. No cloud project or deployment is configured by this
-repository yet.**
+bucket are verified and the GitHub Actions deployment succeeds. Confirm the
+intended Google account is the only account allowed to read the content and
+photos before sharing the site.**
 
 ## Privacy and local assets
 
