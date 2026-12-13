@@ -4,6 +4,7 @@ const authMode = import.meta.env.VITE_BIRTHDAY_AUTH_MODE || "local";
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 let supabaseClient;
+let pendingAuthRedirectError = null;
 
 async function readError(response, fallback) {
   try {
@@ -43,6 +44,33 @@ function privateAccessError() {
   return new Error(
     "This account is not authorized for the private birthday content. Check the allowed email and Supabase policies.",
   );
+}
+
+function getAuthRedirectError() {
+  if (pendingAuthRedirectError) return pendingAuthRedirectError;
+
+  const currentUrl = new URL(window.location.href);
+  const hashParams = new URLSearchParams(currentUrl.hash.slice(1));
+  const error = hashParams.get("error") || currentUrl.searchParams.get("error");
+  if (!error) return null;
+
+  const errorCode =
+    hashParams.get("error_code") || currentUrl.searchParams.get("error_code");
+  currentUrl.hash = "";
+  ["error", "error_code", "error_description", "sb"].forEach((key) => {
+    currentUrl.searchParams.delete(key);
+  });
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${currentUrl.pathname}${currentUrl.search}`,
+  );
+
+  pendingAuthRedirectError =
+    errorCode === "otp_expired"
+      ? "That sign-in link has expired or was already used. Request a fresh one."
+      : "That sign-in link could not be verified. Request a fresh one.";
+  return pendingAuthRedirectError;
 }
 
 async function getPrivateBirthdayContent(client) {
@@ -118,6 +146,9 @@ export function usesLocalPreview() {
 
 export async function getBirthdaySession() {
   if (usesSupabaseAuth()) {
+    const redirectError = getAuthRedirectError();
+    if (redirectError) throw new Error(redirectError);
+
     const client = getSupabaseClient();
     const { data, error } = await client.auth.getSession();
     if (error) {
@@ -155,6 +186,14 @@ export async function signInWithEmail(email) {
   });
 
   if (error) {
+    if (
+      error.status === 429 ||
+      /rate limit|security purposes/i.test(error.message)
+    ) {
+      throw new Error(
+        "Sign-in emails are temporarily limited. Please wait a little before trying again.",
+      );
+    }
     throw new Error(`Could not send the sign-in link: ${error.message}`);
   }
 }

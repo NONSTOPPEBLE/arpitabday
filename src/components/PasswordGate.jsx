@@ -112,7 +112,7 @@ export default function PasswordGate({
         <h1 id="gate-title">A surprise is waiting.</h1>
         <p className="gate-copy">
           {isSupabaseMode
-            ? "Enter the invited email address and we’ll send you a sign-in link."
+            ? "A little birthday surprise is waiting. Enter the invited email and we’ll send a one-time link to open it."
             : "Enter the passcode to open it."}
         </p>
 
@@ -129,6 +129,7 @@ export default function PasswordGate({
                 onChange={(event) => {
                   setEmail(event.target.value);
                   setEmailLinkSent(false);
+                  setErrorMessage("");
                 }}
                 placeholder="Email address"
                 autoComplete="email"
@@ -179,7 +180,9 @@ export default function PasswordGate({
             {errorMessage}
           </p>
           <p className="form-feedback" id="gate-status" role="status" aria-live="polite">
-            {emailLinkSent ? "Check your inbox for the sign-in link." : ""}
+            {emailLinkSent
+              ? "Your one-time link is on its way ♡ Check your inbox, including Spam or Promotions."
+              : ""}
           </p>
           <button
             className="primary-button gate-submit"
@@ -197,6 +200,11 @@ export default function PasswordGate({
                   : "Unlock surprise"}
             <span aria-hidden="true">↗</span>
           </button>
+          {isSupabaseMode && (
+            <p className="gate-email-note">
+              The link works once. Only the invited email can open the private memories.
+            </p>
+          )}
         </form>
       </section>
     </main>

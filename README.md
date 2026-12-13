@@ -46,6 +46,10 @@ inactivity. Firebase Storage is not used by this setup.
    VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
    ```
 
+   Supabase's shared email service uses its default email design. A custom
+   branded HTML email button requires custom SMTP (or a paid Supabase plan);
+   keep any SMTP credentials in Supabase settings, never in this repository.
+
 3. In `supabase/schema.sql`, replace both occurrences of
    `replace-with-recipient@example.invalid` with the invited email in the
    Supabase SQL Editor, then run the SQL. Keep the real email out of this
@@ -88,7 +92,8 @@ photos before sharing the site.**
 - The Supabase preparation script reads the local content module and writes
   generated personal data only into the ignored `private-data/` folder.
 - The supplied music file is local-only and is not included in the online
-  build.
+  build. The local preview attempts playback after unlock; browser autoplay
+  rules may require using the floating play button instead.
 - Anyone who can access the computer or its project files can still read local
   content. Online authorization prevents other accounts from fetching it; it
   cannot prevent the intended recipient from saving or sharing what she sees.

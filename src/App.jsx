@@ -321,12 +321,18 @@ export default function App() {
                 </button>
               ))}
             </nav>
-            {usesLocalPreview() && (
-              <MusicControl onTrackEnd={() => setShowHeartFinale(true)} />
-            )}
           </>
         )}
       </div>
+      {unlocked && usesLocalPreview() && (
+        <MusicControl
+          autoStart
+          introVisible={!introComplete}
+          onTrackEnd={() => {
+            if (introComplete && chapter === 3) setShowHeartFinale(true);
+          }}
+        />
+      )}
       {showHeartFinale && unlocked && birthdayContent && (
         <PhotoHeartIntro
           memories={birthdayContent.memories}
