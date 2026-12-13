@@ -1,5 +1,22 @@
--- Replace the placeholder with the recipient's verified email in the SQL
--- Editor. Do not commit a real email address to this public repository.
+-- Replace both example addresses with the approved emails in the SQL Editor.
+-- Do not commit real email addresses to this public repository.
+
+create or replace function public.is_birthday_email_allowed(candidate_email text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select pg_catalog.lower(pg_catalog.coalesce(candidate_email, '')) in (
+    'replace-with-first-recipient@example.invalid',
+    'replace-with-second-recipient@example.invalid'
+  );
+$$;
+
+revoke all on function public.is_birthday_email_allowed(text) from public;
+grant execute on function public.is_birthday_email_allowed(text)
+  to anon, authenticated;
 
 create table if not exists public.birthday_content (
   id text primary key check (id = 'main'),
@@ -16,10 +33,7 @@ create policy "recipient reads birthday content"
   on public.birthday_content
   for select
   to authenticated
-  using (
-    lower(coalesce(auth.jwt() ->> 'email', '')) =
-      'replace-with-recipient@example.invalid'
-  );
+  using (public.is_birthday_email_allowed(auth.jwt() ->> 'email'));
 
 insert into storage.buckets (id, name, public)
 values ('birthday-private', 'birthday-private', false)
@@ -34,6 +48,5 @@ create policy "recipient reads birthday photos"
   using (
     bucket_id = 'birthday-private'
     and (storage.foldername(name))[1] = 'photos'
-    and lower(coalesce(auth.jwt() ->> 'email', '')) =
-      'replace-with-recipient@example.invalid'
+    and public.is_birthday_email_allowed(auth.jwt() ->> 'email')
   );

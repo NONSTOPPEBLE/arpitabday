@@ -178,10 +178,24 @@ export async function getBirthdaySession() {
 
 export async function signInWithEmail(email) {
   const client = getSupabaseClient();
+  const normalizedEmail = email.trim().toLowerCase();
+  const { data: isAllowed, error: allowlistError } = await client.rpc(
+    "is_birthday_email_allowed",
+    { candidate_email: normalizedEmail },
+  );
+
+  if (allowlistError) {
+    throw new Error(`Could not verify sign-in access: ${allowlistError.message}`);
+  }
+  if (!isAllowed) {
+    throw new Error("That email is not invited to this birthday surprise.");
+  }
+
   const { error } = await client.auth.signInWithOtp({
-    email: email.trim().toLowerCase(),
+    email: normalizedEmail,
     options: {
       emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+      shouldCreateUser: false,
     },
   });
 

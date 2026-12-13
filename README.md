@@ -36,9 +36,9 @@ inactivity. Firebase Storage is not used by this setup.
 1. In Supabase **Authentication → Providers**, keep Email enabled and email
    confirmation turned on. This site uses email magic links. Set the Site URL
    and allowed redirect URL to `https://nonstoppeble.github.io/arpitabday/`.
-2. Add these values to the ignored `.env.local` file and sign in with the
-   invited email address. Click the link sent to that inbox to create and
-   verify its Supabase user:
+2. Add these values to the ignored `.env.local` file. Create the approved
+   email accounts in Supabase Auth before sign-in; the site requests links only
+   for those accounts, and new-user sign-up is disabled after setup:
 
    ```env
    VITE_BIRTHDAY_AUTH_MODE=supabase
@@ -46,14 +46,14 @@ inactivity. Firebase Storage is not used by this setup.
    VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
    ```
 
-   Supabase's shared email service uses its default email design. A custom
-   branded HTML email button requires custom SMTP (or a paid Supabase plan);
-   keep any SMTP credentials in Supabase settings, never in this repository.
+   Configure the branded **Confirm sign up** and **Magic link or OTP** templates
+   under Supabase Auth → Emails. For reliable delivery, use custom SMTP and keep
+   its credentials in Supabase settings, never in this repository.
 
-3. In `supabase/schema.sql`, replace both occurrences of
-   `replace-with-recipient@example.invalid` with the invited email in the
-   Supabase SQL Editor, then run the SQL. Keep the real email out of this
-   public repository; the placeholder denies access until replaced.
+3. In `supabase/schema.sql`, replace the two example email placeholders in
+   `is_birthday_email_allowed` with the invited addresses in the Supabase SQL
+   Editor, then run the SQL. Keep real email addresses out of this public
+   repository; the placeholders deny access until replaced.
 4. Generate the private content import files on this computer:
 
    ```powershell
