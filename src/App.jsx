@@ -6,9 +6,11 @@ import MusicControl from "./components/MusicControl.jsx";
 import PasswordGate from "./components/PasswordGate.jsx";
 import PhotoHeartIntro from "./components/PhotoHeartIntro.jsx";
 import StoryContent from "./components/StoryContent.jsx";
+import YouTubeMusic from "./components/YouTubeMusic.jsx";
 import {
   getBirthdaySession,
   usesLocalPreview,
+  usesSupabaseAuth,
 } from "./auth/authProvider.js";
 
 const LibraryScene = lazy(() => import("./components/LibraryScene.jsx"));
@@ -332,6 +334,9 @@ export default function App() {
             if (introComplete && chapter === 3) setShowHeartFinale(true);
           }}
         />
+      )}
+      {unlocked && usesSupabaseAuth() && (
+        <YouTubeMusic introVisible={!introComplete} />
       )}
       {showHeartFinale && unlocked && birthdayContent && (
         <PhotoHeartIntro

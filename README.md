@@ -92,8 +92,9 @@ photos before sharing the site.**
 - The Supabase preparation script reads the local content module and writes
   generated personal data only into the ignored `private-data/` folder.
 - The supplied music file is local-only and is not included in the online
-  build. The local preview attempts playback after unlock; browser autoplay
-  rules may require using the floating play button instead.
+  build. After sign-in, the hosted site offers the official YouTube video in a
+  floating music player. It loads only when opened; use the YouTube controls to
+  play or pause. Browser autoplay rules may require pressing Play.
 - Anyone who can access the computer or its project files can still read local
   content. Online authorization prevents other accounts from fetching it; it
   cannot prevent the intended recipient from saving or sharing what she sees.
@@ -120,7 +121,8 @@ docker compose down
 The 15 supplied photos remain under `private-media/`; the photo-heart intro
 uses the photos along the outline, and tapping one opens the local zoom view.
 The supplied music file stays beside `package.json`, is not added to public
-assets, and is omitted from online builds.
+assets, and is omitted from online builds. The hosted version embeds the
+official YouTube video instead of rehosting the commercial recording.
 
 ## Motion
 
